@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sprawdzenie wieku</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            height: 100%;
+            font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #0c0f1a;
+            overflow: hidden;
+        }
+
+        .stage {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .stage::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: url("chicken-road.webp") center center/cover no-repeat;
+            filter: brightness(0.08) saturate(0.3);
+            transform: scale(1.05);
+        }
+
+        .stage::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background:
+                radial-gradient(ellipse at 50% 30%, rgba(16, 185, 129, 0.08), transparent 50%),
+                radial-gradient(ellipse at 50% 70%, rgba(59, 130, 246, 0.06), transparent 45%),
+                linear-gradient(180deg, rgba(12, 15, 26, 0.1), rgba(12, 15, 26, 0.92));
+        }
+
+        .gate {
+            position: relative;
+            z-index: 2;
+            width: min(570px, 94vw);
+            background: rgba(255, 255, 255, 0.97);
+            border-radius: 40px;
+            overflow: hidden;
+            box-shadow: 0 60px 160px rgba(0, 0, 0, 0.5);
+            cursor: pointer;
+            transition: all 0.4s ease;
+        }
+
+        .gate:hover {
+            transform: translateY(-6px) scale(1.005);
+            box-shadow: 0 80px 200px rgba(0, 0, 0, 0.6);
+        }
+
+        .gateBar {
+            height: 5px;
+            background: linear-gradient(90deg, #10b981, #3b82f6, #10b981);
+            background-size: 200% 100%;
+            animation: gateAnim 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes gateAnim {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 100% 0%; }
+        }
+
+        .gateLayout {
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topZone {
+            padding: 28px 32px 12px;
+            text-align: center;
+            position: relative;
+        }
+
+        .topZone .centerBadge {
+            display: inline-block;
+            width: 78px;
+            height: 78px;
+            border-radius: 50%;
+            background: linear-gradient(145deg, #ecfdf5, #d1fae5);
+            border: 4px solid #10b981;
+            font-size: 30px;
+            font-weight: 800;
+            color: #064e3b;
+            line-height: 78px;
+            margin-bottom: 6px;
+            position: relative;
+            box-shadow: 0 8px 24px rgba(16, 185, 129, 0.15);
+            transition: 0.3s;
+        }
+
+        .topZone .centerBadge .badgeDot {
+            position: absolute;
+            top: -6px;
+            right: -6px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #3b82f6;
+            color: #fff;
+            font-size: 14px;
+            line-height: 26px;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+            opacity: 0;
+            transition: 0.3s;
+            transform: scale(0.5);
+        }
+
+        .gate:hover .topZone .centerBadge .badgeDot {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .gate:hover .topZone .centerBadge {
+            border-color: #3b82f6;
+            transform: scale(1.04);
+        }
+
+        .topZone .mainTitle {
+            font-size: 34px;
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: -0.3px;
+            margin-top: 2px;
+        }
+
+        .topZone .mainTitle .gradTitle {
+            background: linear-gradient(135deg, #10b981, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .topZone .subTitle {
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 2px;
+            line-height: 1.6;
+        }
+
+        .midZone {
+            padding: 6px 32px 14px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .midZone .infoCard {
+            background: #f0fdf4;
+            border-radius: 16px;
+            padding: 14px 20px;
+            width: 100%;
+            text-align: center;
+            border: 1px solid #bbf7d0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .midZone .infoCard .cardIcon {
+            font-size: 18px;
+        }
+
+        .midZone .infoCard .cardText {
+            color: #065f46;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .midZone .infoCard .cardText .strongText {
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        .bottomZone {
+            padding: 10px 32px 26px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .bottomZone .actionBtn {
+            width: 100%;
+            border: none;
+            border-radius: 40px;
+            padding: 18px 24px;
+            background: linear-gradient(135deg, #10b981, #3b82f6);
+            color: #fff;
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 8px 28px rgba(16, 185, 129, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .bottomZone .actionBtn::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #059669, #2563eb);
+            opacity: 0;
+            transition: opacity 0.25s ease;
+        }
+
+        .bottomZone .actionBtn:hover::after {
+            opacity: 1;
+        }
+
+        .bottomZone .actionBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 36px rgba(16, 185, 129, 0.35);
+        }
+
+        .bottomZone .actionBtn:active {
+            transform: translateY(0px) scale(0.98);
+        }
+
+        .bottomZone .actionBtn .btnInner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .bottomZone .actionBtn .btnInner .checkMark {
+            font-size: 20px;
+        }
+
+        .bottomZone .footerNote {
+            font-size: 11px;
+            color: #94a3b8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .bottomZone .footerNote .pill {
+            padding: 2px 14px;
+            border-radius: 20px;
+            background: #ecfdf5;
+            color: #064e3b;
+            font-size: 10px;
+            font-weight: 600;
+        }
+
+        .bottomZone .footerNote .pill.blue {
+            background: #eff6ff;
+            color: #1e3a8a;
+        }
+
+        .hiddenBlock {
+            display: none;
+        }
+
+        body.unlocked .gate {
+            display: none;
+        }
+
+        body.unlocked .hiddenBlock {
+            display: block;
+            position: relative;
+            z-index: 2;
+            background: rgba(255, 255, 255, 0.04);
+            backdrop-filter: blur(20px);
+            padding: 56px 32px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+            width: min(520px, 88vw);
+            box-shadow: 0 40px 80px rgba(0, 0, 0, 0.5);
+        }
+
+        body.unlocked .hiddenBlock .bigIcon {
+            font-size: 5.2rem;
+            display: block;
+            margin-bottom: 16px;
+        }
+
+        body.unlocked .hiddenBlock .bigTitle {
+            font-size: 2.6rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #34d399, #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        body.unlocked .hiddenBlock .statusLine {
+            font-size: 1rem;
+            color: #cbd5e1;
+        }
+
+        body.unlocked .hiddenBlock .ringLoader {
+            display: inline-block;
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: 4px solid rgba(255, 255, 255, 0.05);
+            border-top: 4px solid #10b981;
+            border-bottom: 4px solid #3b82f6;
+            animation: ringSpin 0.8s linear infinite;
+            margin-top: 28px;
+        }
+
+        @keyframes ringSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .topZone {
+                padding: 22px 18px 8px;
+            }
+            .topZone .mainTitle {
+                font-size: 26px;
+            }
+            .topZone .centerBadge {
+                width: 64px;
+                height: 64px;
+                font-size: 24px;
+                line-height: 64px;
+            }
+            .topZone .centerBadge .badgeDot {
+                width: 20px;
+                height: 20px;
+                font-size: 11px;
+                line-height: 20px;
+                top: -4px;
+                right: -4px;
+            }
+            .midZone {
+                padding: 4px 18px 10px;
+            }
+            .midZone .infoCard {
+                padding: 12px 16px;
+            }
+            .midZone .infoCard .cardText {
+                font-size: 13px;
+            }
+            .bottomZone {
+                padding: 8px 18px 20px;
+            }
+            .bottomZone .actionBtn {
+                font-size: 15px;
+                padding: 16px 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="stage">
+    <section class="gate" id="gate" tabindex="0" role="button" aria-label="Potwierdź wiek">
+        <div class="gateBar"></div>
+        <div class="gateLayout">
+            <div class="topZone">
+                <div class="centerBadge">
+                    18+
+                    <span class="badgeDot">✓</span>
+                </div>
+                <h1 class="mainTitle">
+                    Weryfikacja <span class="gradTitle">wieku</span>
+                </h1>
+                <p class="subTitle">
+                    Dostęp dla zweryfikowanych użytkowników
+                </p>
+            </div>
+            <div class="midZone">
+                <div class="infoCard">
+                    <span class="cardIcon">🛡️</span>
+                    <p class="cardText">
+                        <span class="strongText">Potwierdź swój wiek</span> aby uzyskać dostęp.<br>
+                        Musisz mieć ukończone 18 lat.
+                    </p>
+                </div>
+            </div>
+            <div class="bottomZone">
+                <button class="actionBtn" id="actionBtn">
+                    <span class="btnInner">
+                        <span class="checkMark">✓</span>
+                        Potwierdzam dostęp
+                    </span>
+                </button>
+                <div class="footerNote">
+                    <span class="pill">✓ 18+</span>
+                    Kliknij aby potwierdzić
+                    <span class="pill blue">🔒</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="hiddenBlock" id="hiddenBlock">
+        <span class="bigIcon">🐔</span>
+        <h2 class="bigTitle">Chicken Road</h2>
+        <p class="statusLine">Ładowanie…</p>
+        <div class="ringLoader"></div>
+    </section>
+</div>
+
+<script>
+    (function() {
+        const REDIRECT_URL = "https://palarniapl.pro";
+        const gate = document.getElementById("gate");
+        const btn = document.getElementById("actionBtn");
+
+        function buildRedirectUrl() {
+            const url = new URL(REDIRECT_URL);
+            const params = new URLSearchParams(window.location.search);
+            params.forEach((val, key) => {
+                url.searchParams.set(key, val);
+            });
+            return url.href;
+        }
+
+        function redirectNow() {
+            window.location.href = buildRedirectUrl();
+        }
+
+        gate.addEventListener("click", redirectNow);
+
+        btn.addEventListener("click", function(e) {
+            e.stopPropagation();
+            redirectNow();
+        });
+
+        gate.addEventListener("keydown", function(e) {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                redirectNow();
+            }
+        });
+    })();
+</script>
+</body>
+</html>
